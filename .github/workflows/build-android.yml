@@ -1,33 +1,53 @@
 name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/setup-java@v4
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+
       - name: Install dependencies
         run: npm install
+
       - name: Build web game
         run: npm run build
+
       - name: Add Android platform
         run: |
           npx cap add android
-          python3 - <<'PYMANIFEST'\n          from pathlib import Path\n          p=Path('android/app/src/main/AndroidManifest.xml')\n          s=p.read_text()\n          s=s.replace('android:name=\".MainActivity\"', 'android:name=\".MainActivity\" android:screenOrientation=\"landscape\"')\n          p.write_text(s)\n          PYMANIFEST\n          npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace(
+              'android:name=".MainActivity"',
+              'android:name=".MainActivity" android:screenOrientation="landscape"'
+          )
+          p.write_text(s)
+          PY
+          npx cap sync android
+
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: Voxel-Survival-APK
