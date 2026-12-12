@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,7 +23,7 @@ jobs:
       - name: Add Android platform
         run: |
           npx cap add android
-          npx cap sync android
+          python3 - <<'PYMANIFEST'\n          from pathlib import Path\n          p=Path('android/app/src/main/AndroidManifest.xml')\n          s=p.read_text()\n          s=s.replace('android:name=\".MainActivity\"', 'android:name=\".MainActivity\" android:screenOrientation=\"landscape\"')\n          p.write_text(s)\n          PYMANIFEST\n          npx cap sync android
       - name: Build APK
         working-directory: android
         run: |
